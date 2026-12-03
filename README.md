@@ -1,6 +1,28 @@
-# TeXDesk
+<p align="center">
+  <img src="Icon/AppIcon-1024.png" width="160" alt="TeXDesk app icon">
+</p>
 
+<h1 align="center">TeXDesk</h1>
+
+<p align="center">
 A native macOS LaTeX editor that runs your local MacTeX installation, with a LaTeX-aware spellchecker, a bibliography-style picker with previews, Zotero and Git integration, and themes.
+</p>
+
+![TeXDesk main window: file sidebar, LaTeX editor with a citation preview, PDF with SyncTeX highlight, and compile messages](docs/images/main-window.png)
+
+## Interface
+
+The images on this page are mockups drawn from the app's layout, theme colours and fonts. The app itself uses native macOS controls, so small details differ.
+
+**Main window** (Midnight theme, above): project files or document outline on the left, the editor with syntax colouring, spelling marks and a citation hover card, the PDF with the SyncTeX position highlighted and the zoom bar, and compile messages underneath.
+
+**Bibliography style picker** (⇧⌘Y): every installed BibTeX or biblatex style, previewed with your own references before you apply it.
+
+![Bibliography style picker previewing apalike](docs/images/style-picker.png)
+
+**Themes** (Settings → Appearance): seven colour schemes, each with its own patterned background behind the PDF.
+
+![The seven themes: Classic, Paper, Graph, Blueprint, Midnight, Solarized Light and Solarized Dark](docs/images/themes.png)
 
 ## What you need
 
