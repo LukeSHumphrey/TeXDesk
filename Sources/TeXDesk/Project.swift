@@ -90,6 +90,8 @@ final class Project: ObservableObject {
     @Published var showWordCount = false
     @Published var alertMessage: String?
     @Published var wordCount: WordCountResult?
+    /// Citation key shown in the sidebar's Notes tab: the last one the cursor was on.
+    @Published var noteCitation: String?
 
     weak var pdfView: SyncPDFView?
     @Published var pdfScale: CGFloat = 1

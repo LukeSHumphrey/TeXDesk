@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 extension NSColor {
-    convenience init(hex: UInt32, alpha: CGFloat = 1) {
+    public convenience init(hex: UInt32, alpha: CGFloat = 1) {
         self.init(srgbRed: CGFloat((hex >> 16) & 0xff) / 255,
                   green: CGFloat((hex >> 8) & 0xff) / 255,
                   blue: CGFloat(hex & 0xff) / 255,
@@ -10,10 +10,10 @@ extension NSColor {
     }
 }
 
-enum PatternKind: String, CaseIterable, Identifiable {
+public enum PatternKind: String, CaseIterable, Identifiable {
     case plain, dots, grid, diagonal, crosshatch, grain
-    var id: String { rawValue }
-    var title: String {
+    public var id: String { rawValue }
+    public var title: String {
         switch self {
         case .plain: return "Plain"
         case .dots: return "Dots"
@@ -25,35 +25,35 @@ enum PatternKind: String, CaseIterable, Identifiable {
     }
 }
 
-struct Theme: Identifiable {
-    let id: String
-    let name: String
-    let isDark: Bool?              // nil = follow the system setting
-    let editorBackground: NSColor
-    let text: NSColor
-    let command: NSColor
-    let environment: NSColor
-    let math: NSColor
-    let citation: NSColor
-    let comment: NSColor
-    let gutterBackground: NSColor
-    let gutterText: NSColor
-    let selection: NSColor
-    let cursor: NSColor
-    let sidebar: NSColor?          // nil = standard macOS sidebar
-    let panel: NSColor?            // nil = standard window background
-    let backdrop: NSColor          // behind the PDF pages
-    let backdropInk: NSColor?      // pattern colour; nil = system separator colour
-    let pattern: PatternKind
+public struct Theme: Identifiable {
+    public let id: String
+    public let name: String
+    public let isDark: Bool?              // nil = follow the system setting
+    public let editorBackground: NSColor
+    public let text: NSColor
+    public let command: NSColor
+    public let environment: NSColor
+    public let math: NSColor
+    public let citation: NSColor
+    public let comment: NSColor
+    public let gutterBackground: NSColor
+    public let gutterText: NSColor
+    public let selection: NSColor
+    public let cursor: NSColor
+    public let sidebar: NSColor?          // nil = standard macOS sidebar
+    public let panel: NSColor?            // nil = standard window background
+    public let backdrop: NSColor          // behind the PDF pages
+    public let backdropInk: NSColor?      // pattern colour; nil = system separator colour
+    public let pattern: PatternKind
 
-    var colorScheme: ColorScheme? {
+    public var colorScheme: ColorScheme? {
         guard let dark = isDark else { return nil }
         return dark ? .dark : .light
     }
 }
 
-enum Themes {
-    static let all: [Theme] = [
+public enum Themes {
+    public static let all: [Theme] = [
         Theme(id: "classic", name: "Classic", isDark: nil,
               editorBackground: .textBackgroundColor, text: .textColor,
               command: .systemBlue, environment: .systemPurple, math: .systemTeal,
@@ -116,33 +116,87 @@ enum Themes {
               selection: NSColor(hex: 0x0A4A5A), cursor: NSColor(hex: 0x93A1A1),
               sidebar: NSColor(hex: 0x073642), panel: NSColor(hex: 0x073642),
               backdrop: NSColor(hex: 0x073642), backdropInk: NSColor(hex: 0x0D4553), pattern: .crosshatch),
+
+        Theme(id: "gruvbox-dark", name: "Gruvbox Dark", isDark: true,
+              editorBackground: NSColor(hex: 0x282828), text: NSColor(hex: 0xEBDBB2),
+              command: NSColor(hex: 0x83A598), environment: NSColor(hex: 0xD3869B), math: NSColor(hex: 0xB8BB26),
+              citation: NSColor(hex: 0xFE8019), comment: NSColor(hex: 0x928374),
+              gutterBackground: NSColor(hex: 0x1D2021), gutterText: NSColor(hex: 0x665C54),
+              selection: NSColor(hex: 0x504945), cursor: NSColor(hex: 0xEBDBB2),
+              sidebar: NSColor(hex: 0x1D2021), panel: NSColor(hex: 0x1D2021),
+              backdrop: NSColor(hex: 0x32302F), backdropInk: NSColor(hex: 0x45403D), pattern: .grain),
+
+        Theme(id: "gruvbox-light", name: "Gruvbox Light", isDark: false,
+              editorBackground: NSColor(hex: 0xFBF1C7), text: NSColor(hex: 0x3C3836),
+              command: NSColor(hex: 0x076678), environment: NSColor(hex: 0x8F3F71), math: NSColor(hex: 0x79740E),
+              citation: NSColor(hex: 0xAF3A03), comment: NSColor(hex: 0x928374),
+              gutterBackground: NSColor(hex: 0xF2E5BC), gutterText: NSColor(hex: 0xBDAE93),
+              selection: NSColor(hex: 0xEBDBB2), cursor: NSColor(hex: 0x3C3836),
+              sidebar: NSColor(hex: 0xF2E5BC), panel: NSColor(hex: 0xF2E5BC),
+              backdrop: NSColor(hex: 0xEBDBB2), backdropInk: NSColor(hex: 0xD5C4A1), pattern: .dots),
+
+        Theme(id: "tokyo-night", name: "Tokyo Night", isDark: true,
+              editorBackground: NSColor(hex: 0x1A1B26), text: NSColor(hex: 0xC0CAF5),
+              command: NSColor(hex: 0x7AA2F7), environment: NSColor(hex: 0xBB9AF7), math: NSColor(hex: 0x9ECE6A),
+              citation: NSColor(hex: 0xFF9E64), comment: NSColor(hex: 0x565F89),
+              gutterBackground: NSColor(hex: 0x16161E), gutterText: NSColor(hex: 0x3B4261),
+              selection: NSColor(hex: 0x283457), cursor: NSColor(hex: 0xC0CAF5),
+              sidebar: NSColor(hex: 0x16161E), panel: NSColor(hex: 0x16161E),
+              backdrop: NSColor(hex: 0x24283B), backdropInk: NSColor(hex: 0x2F3549), pattern: .grid),
+
+        Theme(id: "oxford", name: "Oxford", isDark: true,
+              editorBackground: NSColor(hex: 0x14213D), text: NSColor(hex: 0xE77E7E),
+              command: NSColor(hex: 0xE200E6), environment: NSColor(hex: 0xBB69F2), math: NSColor(hex: 0x00C70D),
+              citation: NSColor(hex: 0xE72604), comment: NSColor(hex: 0x578CE8),
+              gutterBackground: NSColor(hex: 0x071840), gutterText: NSColor(hex: 0x3E5A8C),
+              selection: NSColor(hex: 0x25365E), cursor: NSColor(hex: 0xF0F0F0),
+              sidebar: NSColor(hex: 0x071840), panel: NSColor(hex: 0x071840),
+              backdrop: NSColor(hex: 0x15326F), backdropInk: NSColor(hex: 0x24478C), pattern: .crosshatch),
+
+        Theme(id: "crimson", name: "Crimson", isDark: true,
+              editorBackground: NSColor(hex: 0x2A1416), text: NSColor(hex: 0xF1DEDC),
+              command: NSColor(hex: 0x7FB6E0), environment: NSColor(hex: 0xE79BC4), math: NSColor(hex: 0xE6C27A),
+              citation: NSColor(hex: 0xFF7A59), comment: NSColor(hex: 0x9A7072),
+              gutterBackground: NSColor(hex: 0x220F11), gutterText: NSColor(hex: 0x6E4A4C),
+              selection: NSColor(hex: 0x4A2226), cursor: NSColor(hex: 0xF1DEDC),
+              sidebar: NSColor(hex: 0x220F11), panel: NSColor(hex: 0x220F11),
+              backdrop: NSColor(hex: 0x3A1C1F), backdropInk: NSColor(hex: 0x52292D), pattern: .diagonal),
     ]
 
-    static func named(_ id: String) -> Theme {
+    public static func named(_ id: String) -> Theme {
         all.first { $0.id == id } ?? all[0]
     }
 
     /// The pattern actually used: the theme's own, unless the user picked one in Settings.
-    static func pattern(for theme: Theme, override: String) -> PatternKind {
+    public static func pattern(for theme: Theme, override: String) -> PatternKind {
         PatternKind(rawValue: override) ?? theme.pattern
     }
 
-    static func tile(for theme: Theme, override: String) -> NSImage? {
+    public static func tile(for theme: Theme, override: String) -> NSImage? {
         let kind = pattern(for: theme, override: override)
         guard kind != .plain else { return nil }
         return Patterns.tile(kind, background: theme.backdrop, ink: theme.backdropInk ?? .separatorColor)
     }
 
+    /// Light or dark controls to suit the theme (nil follows the system setting).
+    public static func applyAppearance(_ theme: Theme) {
+        switch theme.isDark {
+        case .some(true): NSApp.appearance = NSAppearance(named: .darkAqua)
+        case .some(false): NSApp.appearance = NSAppearance(named: .aqua)
+        case .none: NSApp.appearance = nil
+        }
+    }
+
     /// AppKit colour for the PDF backdrop (solid or pattern).
-    static func backdropColor(for theme: Theme, override: String) -> NSColor {
+    public static func backdropColor(for theme: Theme, override: String) -> NSColor {
         guard let tile = tile(for: theme, override: override) else { return theme.backdrop }
         return NSColor(patternImage: tile)
     }
 }
 
 /// Generates small seamless tiles for the backdrop patterns.
-enum Patterns {
-    static func tile(_ kind: PatternKind, background: NSColor, ink: NSColor) -> NSImage {
+public enum Patterns {
+    public static func tile(_ kind: PatternKind, background: NSColor, ink: NSColor) -> NSImage {
         let side: CGFloat
         switch kind {
         case .grid: side = 100
@@ -207,11 +261,16 @@ enum Patterns {
 }
 
 /// SwiftUI view that paints a theme's backdrop (used where there is no PDF yet).
-struct BackdropView: View {
-    let theme: Theme
-    let override: String
+public struct BackdropView: View {
+    public let theme: Theme
+    public let override: String
 
-    var body: some View {
+    public init(theme: Theme, override: String) {
+        self.theme = theme
+        self.override = override
+    }
+
+    public var body: some View {
         if let tile = Themes.tile(for: theme, override: override) {
             Rectangle().fill(ImagePaint(image: Image(nsImage: tile)))
         } else {
@@ -222,7 +281,7 @@ struct BackdropView: View {
 
 extension View {
     /// Replaces a list's standard background with a theme colour (when the theme defines one).
-    @ViewBuilder func themedListBackground(_ color: NSColor?) -> some View {
+    @ViewBuilder public func themedListBackground(_ color: NSColor?) -> some View {
         if let c = color {
             self.scrollContentBackground(.hidden).background(Color(nsColor: c))
         } else {
@@ -233,11 +292,13 @@ extension View {
 
 // MARK: - Settings UI
 
-struct AppearanceSettings: View {
+public struct AppearanceSettings: View {
     @AppStorage("theme") private var themeID = "classic"
     @AppStorage("backdropPattern") private var patternOverride = "theme"
 
-    var body: some View {
+    public init() {}
+
+    public var body: some View {
         Form {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 12)], spacing: 12) {
                 ForEach(Themes.all) { theme in
@@ -256,12 +317,18 @@ struct AppearanceSettings: View {
     }
 }
 
-struct ThemeCard: View {
-    let theme: Theme
-    let override: String
-    let selected: Bool
+public struct ThemeCard: View {
+    public let theme: Theme
+    public let override: String
+    public let selected: Bool
 
-    var body: some View {
+    public init(theme: Theme, override: String, selected: Bool) {
+        self.theme = theme
+        self.override = override
+        self.selected = selected
+    }
+
+    public var body: some View {
         VStack(spacing: 6) {
             HStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: 3) {

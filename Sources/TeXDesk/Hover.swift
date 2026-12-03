@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import PDFKit
+import ScholarCore
 
 /// Renders a maths snippet to an image with pdflatex + standalone (cached).
 enum MathRenderer {
@@ -145,7 +146,10 @@ final class HoverController {
         guard idx < ns.length, let target = Self.target(at: idx, in: ns) else { close(); return }
         switch target {
         case .citation(let r, let key):
-            let view = CitationCard(key: key, entry: project.index.bib[key])
+            let view = CitationCard(key: key, entry: project.index.bib[key]) { [weak project] in
+                project?.noteCitation = key
+                UserDefaults.standard.set("notes", forKey: "sidebarMode")
+            }
             present(AnyView(view), at: r)
         case .math(let r, let math):
             let view = MathPreview(math: math, macros: project.index.macroPreamble)
@@ -195,6 +199,8 @@ final class HoverController {
 struct CitationCard: View {
     let key: String
     let entry: BibEntry?
+    /// Shows this paper in the sidebar's Notes tab.
+    var onOpenNotes: (() -> Void)? = nil
     @ViewState private var message = ""
 
     var body: some View {
@@ -216,7 +222,25 @@ struct CitationCard: View {
             } else {
                 Text("“\(key)” isn't in your .bib files.").font(.callout)
             }
+            let note = CitationNote.load(citekey: key)
+            HStack(spacing: 6) {
+                Image(systemName: "note.text").foregroundStyle(.secondary)
+                Text(noteLine(note))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                if let label = note.readingLabel {
+                    Text(label)
+                        .font(.caption)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 1)
+                        .background(Capsule().fill(Color.secondary.opacity(0.15)))
+                }
+            }
             HStack {
+                if let open = onOpenNotes {
+                    Button("Notes") { open() }
+                        .help("Show your notes on this paper in the sidebar")
+                }
                 Button("Open PDF") {
                     message = "Asking Zotero…"
                     Zotero.openPDF(citekey: key) { err in message = err ?? "" }
@@ -235,6 +259,15 @@ struct CitationCard: View {
         }
         .padding(12)
         .frame(width: 380, alignment: .leading)
+    }
+
+    private func noteLine(_ note: CitationNote) -> String {
+        guard note.exists else { return "No notes yet" }
+        switch note.highlights.count {
+        case 0: return "Note"
+        case 1: return "Note · 1 highlight"
+        default: return "Note · \(note.highlights.count) highlights"
+        }
     }
 }
 

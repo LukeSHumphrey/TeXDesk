@@ -318,7 +318,8 @@ final class GitModel: ObservableObject {
 
     func addRemote(_ url: String) {
         let trimmed = url.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
+        // A leading "-" would make Git read the URL as an option.
+        guard !trimmed.isEmpty, !trimmed.hasPrefix("-") else { return }
         perform("Add remote") { dir in Self.run(["remote", "add", "origin", trimmed], in: dir) }
     }
 }

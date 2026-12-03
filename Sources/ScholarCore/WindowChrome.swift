@@ -3,25 +3,30 @@ import SwiftUI
 
 /// Paints the window's title bar / toolbar with the theme colour, including in full screen,
 /// where macOS moves the toolbar into a separate window that SwiftUI's toolbarBackground doesn't reach.
-struct WindowChromeAccessor: NSViewRepresentable {
-    let color: NSColor?   // nil = standard macOS look
+public struct WindowChromeAccessor: NSViewRepresentable {
+    public let color: NSColor?   // nil = standard macOS look
     /// Reports how far the full-screen toolbar overlaps the content (0 when windowed).
-    var onToolbarOverlap: ((CGFloat) -> Void)? = nil
+    public var onToolbarOverlap: ((CGFloat) -> Void)?
 
-    func makeNSView(context: Context) -> ChromeView {
+    public init(color: NSColor?, onToolbarOverlap: ((CGFloat) -> Void)? = nil) {
+        self.color = color
+        self.onToolbarOverlap = onToolbarOverlap
+    }
+
+    public func makeNSView(context: Context) -> ChromeView {
         let v = ChromeView()
         v.color = color
         v.onToolbarOverlap = onToolbarOverlap
         return v
     }
 
-    func updateNSView(_ v: ChromeView, context: Context) {
+    public func updateNSView(_ v: ChromeView, context: Context) {
         v.color = color
         v.onToolbarOverlap = onToolbarOverlap
         v.apply()
     }
 
-    final class ChromeView: NSView {
+    public final class ChromeView: NSView {
         var color: NSColor?
         var onToolbarOverlap: ((CGFloat) -> Void)?
         private var lastOverlap: CGFloat = -1
@@ -29,7 +34,7 @@ struct WindowChromeAccessor: NSViewRepresentable {
 
         deinit { observers.forEach { NotificationCenter.default.removeObserver($0) } }
 
-        override func viewDidMoveToWindow() {
+        override public func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
             observers.forEach { NotificationCenter.default.removeObserver($0) }
             observers = []

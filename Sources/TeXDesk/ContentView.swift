@@ -1,4 +1,5 @@
 import SwiftUI
+import ScholarCore
 
 struct ContentView: View {
     @EnvironmentObject var project: Project
@@ -178,6 +179,8 @@ struct Sidebar: View {
         Group {
             if mode == "outline" {
                 outlineList
+            } else if mode == "notes" {
+                NotesTab(index: index, header: modePicker)
             } else {
                 fileList
             }
@@ -208,12 +211,13 @@ struct Sidebar: View {
         }
     }
 
-    /// Files / Outline switch. It sits inside the list (as its first row) so the list's
+    /// Files / Outline / Notes switch. It sits inside the list (as its first row) so the list's
     /// automatic toolbar inset keeps it visible in full screen too.
     private var modePicker: some View {
         Picker("", selection: $mode) {
             Text("Files").tag("files")
             Text("Outline").tag("outline")
+            Text("Notes").tag("notes")
         }
         .pickerStyle(.segmented)
         .labelsHidden()

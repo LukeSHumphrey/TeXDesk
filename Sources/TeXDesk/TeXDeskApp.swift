@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import ScholarCore
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     weak var project: Project?

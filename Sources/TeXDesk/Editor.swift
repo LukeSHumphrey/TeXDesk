@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import ScholarCore
 
 // MARK: - Text view with LaTeX-aware spelling menu
 
@@ -513,6 +514,15 @@ struct EditorView: NSViewRepresentable {
         func textView(_ textView: NSTextView, shouldChangeTextIn affectedCharRange: NSRange, replacementString: String?) -> Bool {
             lastTyped = replacementString ?? ""
             return true
+        }
+
+        /// Keeps the Notes tab on the paper whose citation the cursor is in.
+        func textViewDidChangeSelection(_ notification: Notification) {
+            guard let tv = notification.object as? NSTextView else { return }
+            let location = tv.selectedRange().location
+            guard let key = HoverController.citationKey(at: location, in: tv.string as NSString)?.0,
+                  key != project.noteCitation else { return }
+            DispatchQueue.main.async { [project] in project.noteCitation = key }
         }
 
         func textDidChange(_ notification: Notification) {

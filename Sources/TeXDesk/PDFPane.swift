@@ -1,5 +1,6 @@
 import SwiftUI
 import PDFKit
+import ScholarCore
 
 /// PDFView that reports ⌘-clicks (for SyncTeX inverse search).
 final class SyncPDFView: PDFView {

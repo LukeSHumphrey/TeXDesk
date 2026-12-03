@@ -1,4 +1,5 @@
 import SwiftUI
+import ScholarCore
 
 struct SettingsView: View {
     var body: some View {
