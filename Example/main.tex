@@ -1,0 +1,38 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\title{TeXDesk test document}
+\author{A. N. Author}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+This paragraph has a deliberate speling mistake, but \texttt{commands}, labels and
+citation keys such as \citet{hochreiter1997} should not be underlined.
+Maths is skipped too: $\mathrm{softmax}(QK^\top/\sqrt{d_k})V$.
+
+\begin{equation}
+  h_v^{(k)} = \sigma\Big(W^{(k)} \sum_{u \in \mathcal{N}(v)} h_u^{(k-1)}\Big)
+  \label{eq:gnn}
+\end{equation}
+
+Equation~\eqref{eq:gnn} is a message-passing update \citep{kipf2017}.
+% A comment with a mispelt word that should be ignored.
+
+\section{Things to try}
+\begin{itemize}
+  \item Press \textbf{Cmd-B} to compile, then Cmd-click in the PDF to jump back here.
+  \item Put the cursor on this line and press \textbf{Cmd-J} to find it in the PDF.
+  \item Open the bibliography-style picker with \textbf{Shift-Cmd-Y}.
+  \item Uncomment the next line to see how errors are reported.
+\end{itemize}
+% \undefinedcommand
+
+\bibliographystyle{vancouver}
+\bibliography{references}
+\end{document}

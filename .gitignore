@@ -1,0 +1,35 @@
+# Swift / Xcode
+.build/
+.swiftpm/
+*.xcodeproj/
+xcuserdata/
+DerivedData/
+
+# Build output from build.sh
+build/
+build.log
+
+# LaTeX auxiliary and output files (they contain absolute local paths)
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.lof
+*.lot
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex.gz
+*.synctex(busy)
+*.toc
+*.xdv
+Example/*.pdf
+*-diff-*.tex
+
+# Local scratch
+_to_delete/
+.DS_Store
