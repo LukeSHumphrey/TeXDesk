@@ -1,0 +1,24 @@
+{
+  "chapters" : {
+
+  },
+  "history" : [
+    {
+      "chapters" : {
+        "introduction" : 29,
+        "things to try" : 47
+      },
+      "day" : "2026-12-03",
+      "total" : 79
+    },
+    {
+      "chapters" : {
+        "introduction" : 29,
+        "things to try" : 47
+      },
+      "day" : "2026-12-08",
+      "total" : 79
+    }
+  ],
+  "version" : 1
+}

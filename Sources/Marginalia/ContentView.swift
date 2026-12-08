@@ -99,10 +99,10 @@ struct ContentView: View {
         if papersPlacement == "column" {
             NavigationSplitView(columnVisibility: threeColumnVisibility) {
                 CollectionsSidebar()
-                    .navigationSplitViewColumnWidth(min: 180, ideal: 220)
+                    .navigationSplitViewColumnWidth(min: 160, ideal: 210)
             } content: {
                 LibraryList()
-                    .navigationSplitViewColumnWidth(min: 260, ideal: 320)
+                    .navigationSplitViewColumnWidth(min: 220, ideal: 300)
             } detail: {
                 detail
             }
@@ -110,17 +110,17 @@ struct ContentView: View {
             NavigationSplitView(columnVisibility: twoColumnVisibility) {
                 Group {
                     if papersPlacement == "below" {
-                        VSplitView {
+                        SplitPane(.vertical, key: "split.collectionsPapers", defaultFraction: 0.4,
+                                  minFirst: 100, minSecond: 140) {
                             CollectionsSidebar()
-                                .frame(minHeight: 120, idealHeight: 220)
+                        } second: {
                             LibraryList()
-                                .frame(minHeight: 160, maxHeight: .infinity)
                         }
                     } else {
                         CollectionsSidebar()
                     }
                 }
-                .navigationSplitViewColumnWidth(min: 200, ideal: papersPlacement == "below" ? 300 : 220)
+                .navigationSplitViewColumnWidth(min: 180, ideal: papersPlacement == "below" ? 280 : 210)
             } detail: {
                 detail
             }
@@ -344,20 +344,20 @@ struct PaperView: View {
         Group {
             switch notesPlacement {
             case "bottom":
-                VSplitView {
+                SplitPane(.vertical, key: "split.readerNoteBelow", defaultFraction: 0.62,
+                          minFirst: 200, minSecond: 140) {
                     reader
-                        .frame(minHeight: 240, maxHeight: .infinity)
+                } second: {
                     NotePane(session: session)
-                        .frame(minHeight: 150, idealHeight: 300, maxHeight: .infinity)
                 }
             case "hidden":
                 reader
             default:
-                HSplitView {
+                SplitPane(.horizontal, key: "split.readerNote", defaultFraction: 0.56,
+                          minFirst: 260, minSecond: 240) {
                     reader
-                        .frame(minWidth: 380, maxWidth: .infinity, maxHeight: .infinity)
+                } second: {
                     NotePane(session: session)
-                        .frame(minWidth: 370, idealWidth: 440, maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
         }
@@ -390,7 +390,14 @@ struct NotePane: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
-                FormattingBar(commands: commands)
+                // Scrolls sideways when the note pane is too narrow for it.
+                ViewThatFits(in: .horizontal) {
+                    FormattingBar(commands: commands)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        FormattingBar(commands: commands)
+                    }
+                }
+                .layoutPriority(1)
                 Spacer(minLength: 8)
                 if let error = session.saveError {
                     Text(error).font(.caption).foregroundColor(.red).lineLimit(1)

@@ -101,7 +101,7 @@ final class LatexTextView: NSTextView {
 
     @objc func tdOpenPaper(_ sender: NSMenuItem) {
         guard let key = sender.representedObject as? String else { return }
-        Zotero.openPDF(citekey: key) { [weak self] err in if let e = err { self?.onMessage?(e) } }
+        Zotero.openPaper(citekey: key) { [weak self] err in if let e = err { self?.onMessage?(e) } }
     }
 
     @objc func tdShowInZotero(_ sender: NSMenuItem) {
@@ -527,6 +527,7 @@ struct EditorView: NSViewRepresentable {
 
         func textDidChange(_ notification: Notification) {
             if !project.isDirty { project.isDirty = true }
+            project.scheduleAutosave()
             hover.close()
             scheduleHighlight()
             scheduleSpell()

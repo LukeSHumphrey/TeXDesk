@@ -114,7 +114,15 @@ final class Library: ObservableObject {
 
     func loadPaperIndex() {
         DispatchQueue.global(qos: .utility).async { [zotero] in
-            guard var list = try? zotero.items(inCollection: nil) else { return }
+            guard var list = try? zotero.items(inCollection: nil) else {
+                // Zotero isn't reachable: a note waiting for the paper list opens on its own.
+                DispatchQueue.main.async {
+                    self.paperIndexLoaded = true
+                    self.openWaitingNote()
+                    self.openWaitingPapers()
+                }
+                return
+            }
             let missing = list.filter { $0.citekey == nil }.map(\.key)
             if !missing.isEmpty {
                 let keys = zotero.citationKeys(for: missing)
@@ -124,8 +132,87 @@ final class Library: ObservableObject {
                     return copy
                 }
             }
-            DispatchQueue.main.async { self.allPapers = list }
+            DispatchQueue.main.async {
+                self.allPapers = list
+                self.paperIndexLoaded = true
+                self.openWaitingNote()
+                self.openWaitingPapers()
+            }
         }
+    }
+
+    /// Whether the list of all papers has finished loading (or failed to).
+    private var paperIndexLoaded = false
+    /// Papers TeXDesk asked for before the list had loaded.
+    private var waitingPapers: [(citekey: String, reply: ((AppLink.Reply) -> Void)?)] = []
+
+    private func openWaitingPapers() {
+        let waiting = waitingPapers
+        waitingPapers = []
+        for (citekey, reply) in waiting { openPaper(citekey: citekey, reply: reply) }
+    }
+
+    /// Opens a paper by citation key (TeXDesk's Open PDF). `reply` answers TeXDesk; without one
+    /// (Marginalia was launched with a marginalia:// link) a missing paper is reported here.
+    func openPaper(citekey: String, reply: ((AppLink.Reply) -> Void)?) {
+        if let item = (allPapers + items).first(where: { $0.citekey == citekey }) {
+            AppDelegate.bringForward()
+            open(item, newTab: true)
+            reply?(.opened)
+            return
+        }
+        if !paperIndexLoaded {
+            waitingPapers.append((citekey, reply))
+            reply?(.loading)
+            return
+        }
+        if let reply = reply {
+            // TeXDesk opens the PDF itself instead.
+            reply(.notFound)
+        } else {
+            AppDelegate.bringForward()
+            let alert = NSAlert()
+            alert.messageText = "No paper with the citation key “\(citekey)”"
+            alert.informativeText = "Marginalia couldn't find it in your Zotero library. Check that Zotero is open and that the paper has this citation key."
+            alert.runModal()
+        }
+    }
+
+    /// A paper note opened from outside before the paper list had loaded.
+    private var waitingNote: URL?
+
+    private func openWaitingNote() {
+        guard let url = waitingNote else { return }
+        waitingNote = nil
+        openExternalNote(url, wait: false)
+    }
+
+    /// Opens a note file sent by TeXDesk or Finder. A paper's note opens with its PDF.
+    func openExternal(_ url: URL) {
+        openExternalNote(url, wait: true)
+    }
+
+    private func openExternalNote(_ url: URL, wait: Bool) {
+        let url = url.standardizedFileURL
+        guard url.pathExtension.lowercased() == "md", FileManager.default.fileExists(atPath: url.path) else {
+            NSSound.beep()
+            return
+        }
+        let text = store.read(url) ?? ""
+        let summary = NoteSummary.parse(fileName: url.lastPathComponent, text: text, modified: Date())
+        let citekey = summary.citekey ?? String(url.lastPathComponent.dropLast(3))
+        let papers = allPapers + items
+        if let item = summary.zoteroKey.flatMap({ key in papers.first { $0.key == key } })
+            ?? papers.first(where: { $0.citekey == citekey }) {
+            open(item, newTab: true)
+            return
+        }
+        if wait && allPapers.isEmpty && (summary.zoteroKey != nil || summary.citekey != nil) {
+            // The paper list is still loading; open when it arrives.
+            waitingNote = url
+            return
+        }
+        openNote(url, newTab: true)
     }
 
     /// Re-reads the notes folder for the notes list, tags and backlinks.

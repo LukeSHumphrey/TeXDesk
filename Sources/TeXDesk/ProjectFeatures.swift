@@ -102,7 +102,10 @@ extension Project {
         guard let main = mainFile else { return }
         DispatchQueue.global(qos: .utility).async {
             let result = WordCounter.count(main: main, includeBibliography: includeBibliography)
-            DispatchQueue.main.async { self.wordCount = result }
+            DispatchQueue.main.async {
+                self.wordCount = result
+                self.planner.record(result)
+            }
         }
     }
 
@@ -315,9 +318,16 @@ extension Project {
             return
         }
         if initGit { _ = GitModel.run(["init", "-b", "main"], in: folder) }
-        load(root: folder)
-        setMainFile(folder.appendingPathComponent(template.main))
-        open(folder.appendingPathComponent(template.main))
+        let main = folder.appendingPathComponent(template.main)
+        if root == nil {
+            load(root: folder)
+            setMainFile(main)
+            open(main)
+        } else {
+            // This window has a project already: the new one gets its own window.
+            Self.storeMainFile(main, for: folder)
+            openProject(folder)
+        }
     }
 
     /// Clones an Overleaf project (Git integration, premium) using an access token.
@@ -329,7 +339,7 @@ extension Project {
             let r = GitModel.run(["clone", Overleaf.gitURL(id), folder.path], in: parent)
             DispatchQueue.main.async {
                 if r.status == 0 {
-                    self.load(root: folder)
+                    self.openProject(folder)
                     completion(nil)
                 } else {
                     completion(Overleaf.explain(r.output))

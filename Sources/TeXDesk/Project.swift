@@ -94,16 +94,25 @@ final class Project: ObservableObject {
     @Published var noteCitation: String?
 
     weak var pdfView: SyncPDFView?
+    /// The project's window, and whether it has closed (see ProjectWindowObserver).
+    weak var window: NSWindow?
+    var windowClosed = false
     @Published var pdfScale: CGFloat = 1
     @Published var pdfAutoFit = true
 
     let git = GitModel()
     let index = ProjectIndex()
+    /// Thesis or project planner (texdesk-plan.json in the project folder).
+    lazy var planner = PlannerModel(project: self)
     var reindexWork: DispatchWorkItem?
 
     static let textExtensions: Set<String> = [
         "tex", "bib", "sty", "cls", "bst", "txt", "md", "bbx", "cbx", "lbx", "ltx", "dtx", "ins", "cfg", "def", "latexmkrc"
     ]
+
+    init() {
+        ProjectRegistry.shared.add(self)
+    }
 
     // MARK: Project loading
 
@@ -113,19 +122,40 @@ final class Project: ObservableObject {
         load(root: URL(fileURLWithPath: path))
     }
 
-    func chooseFolder() {
+    /// Asks for a project folder.
+    static func chooseProjectFolder() -> URL? {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
         panel.prompt = "Open Project"
         panel.message = "Choose the folder that contains your LaTeX project"
-        if panel.runModal() == .OK, let url = panel.url { load(root: url) }
+        return panel.runModal() == .OK ? panel.url : nil
+    }
+
+    func chooseFolder() {
+        if let url = Self.chooseProjectFolder() { openProject(url) }
+    }
+
+    /// Opens a project folder: in this window if it has no project yet, otherwise in a new window.
+    /// A folder that is already open in a window is brought forward instead.
+    func openProject(_ url: URL) {
+        let registry = ProjectRegistry.shared
+        if let existing = registry.project(for: url) {
+            existing.window?.makeKeyAndOrderFront(nil)
+            return
+        }
+        if root != nil, let openWindow = registry.openWindow {
+            openWindow(url)
+        } else {
+            load(root: url)
+        }
     }
 
     func load(root url: URL) {
         saveIfNeeded()
         root = url
+        ProjectRegistry.shared.changed()
         UserDefaults.standard.set(url.path, forKey: "lastProject")
         git.projectRoot = url
         refreshTree()
@@ -142,6 +172,7 @@ final class Project: ObservableObject {
         }
         pdfReloadToken = UUID()
         wordCount = nil
+        planner.load()
         reindex()
         updateWordCount()
     }
@@ -183,11 +214,15 @@ final class Project: ObservableObject {
     func setMainFile(_ url: URL) {
         guard let root = root else { return }
         mainFile = url
+        Self.storeMainFile(url, for: root)
+        reindex()
+        updateWordCount()
+    }
+
+    static func storeMainFile(_ url: URL, for root: URL) {
         var map = UserDefaults.standard.dictionary(forKey: "mainFiles") as? [String: String] ?? [:]
         map[root.path] = url.path
         UserDefaults.standard.set(map, forKey: "mainFiles")
-        reindex()
-        updateWordCount()
     }
 
     // MARK: Files
@@ -251,22 +286,51 @@ final class Project: ObservableObject {
     }
 
     func save() {
-        guard let url = openFile, isDirty else { return }
-        do {
-            try currentText().write(to: url, atomically: true, encoding: .utf8)
-            isDirty = false
-            if UserDefaults.standard.bool(forKey: "compileOnSave"), url.pathExtension.lowercased() == "tex" {
-                compile()
-            } else {
-                git.refresh()
-                reindex()
+        autosaveWork?.cancel()
+        autosaveWork = nil
+        guard let url = openFile else { return }
+        if isDirty {
+            do {
+                try currentText().write(to: url, atomically: true, encoding: .utf8)
+                isDirty = false
+            } catch {
+                alertMessage = "Couldn't save: \(error.localizedDescription)"
+                return
             }
-        } catch {
-            alertMessage = "Couldn't save: \(error.localizedDescription)"
+        }
+        // ⌘S still compiles when autosave has already written the file.
+        if UserDefaults.standard.bool(forKey: "compileOnSave"), url.pathExtension.lowercased() == "tex" {
+            compile()
+        } else {
+            git.refresh()
+            reindex()
         }
     }
 
+    private var autosaveWork: DispatchWorkItem?
+
+    /// Saves a couple of seconds after typing stops (Settings → Save automatically).
+    /// Unlike ⌘S this never compiles.
+    func scheduleAutosave() {
+        autosaveWork?.cancel()
+        guard UserDefaults.standard.bool(forKey: "autosave") else { return }
+        let work = DispatchWorkItem { [weak self] in self?.autosave() }
+        autosaveWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2, execute: work)
+    }
+
+    /// Saves now if autosave is on (used when the window or app loses focus).
+    func autosave() {
+        autosaveWork?.cancel()
+        autosaveWork = nil
+        guard isDirty, UserDefaults.standard.bool(forKey: "autosave") else { return }
+        saveIfNeeded()
+        if !isDirty { git.refresh() }
+    }
+
     func saveIfNeeded() {
+        autosaveWork?.cancel()
+        autosaveWork = nil
         guard let url = openFile, isDirty else { return }
         do {
             try currentText().write(to: url, atomically: true, encoding: .utf8)

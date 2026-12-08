@@ -242,9 +242,10 @@ struct CitationCard: View {
                         .help("Show your notes on this paper in the sidebar")
                 }
                 Button("Open PDF") {
-                    message = "Asking Zotero…"
-                    Zotero.openPDF(citekey: key) { err in message = err ?? "" }
+                    message = "Opening…"
+                    Zotero.openPaper(citekey: key) { err in message = err ?? "" }
                 }
+                .help("Open the paper in Marginalia, or in your PDF viewer if Marginalia isn't installed")
                 Button("Show in Zotero") { Zotero.showInZotero(citekey: key) }
                 Spacer()
                 Text(key).font(.caption.monospaced()).foregroundStyle(.tertiary)

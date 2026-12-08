@@ -9,6 +9,7 @@ struct ContentView: View {
     @AppStorage("theme") private var themeID = "classic"
     @AppStorage("backdropPattern") private var patternOverride = "theme"
 
+    @Environment(\.openWindow) private var openWindow
     @ViewState private var toolbarOverlap: CGFloat = 0
     /// Points taken off the measured full-screen overlap. Raise to tighten, lower if content gets clipped.
     static let fullScreenPaddingTrim: CGFloat = 6
@@ -18,20 +19,21 @@ struct ContentView: View {
     var body: some View {
         NavigationSplitView {
             Sidebar(git: project.git, index: project.index)
-                .navigationSplitViewColumnWidth(min: 180, ideal: 220, max: 360)
+                .navigationSplitViewColumnWidth(min: 160, ideal: 210, max: 360)
         } detail: {
             if project.root == nil {
                 WelcomeView()
             } else {
-                VSplitView {
-                    HSplitView {
-                        editorPane.frame(minWidth: 320, maxWidth: .infinity, maxHeight: .infinity)
-                        pdfPane.frame(minWidth: 320, maxWidth: .infinity, maxHeight: .infinity)
+                SplitPane(.vertical, key: "split.issues", defaultFraction: 0.78,
+                          minFirst: 200, minSecond: 70, showSecond: project.showIssues) {
+                    SplitPane(.horizontal, key: "split.editorPDF", defaultFraction: 0.5,
+                              minFirst: 220, minSecond: 180) {
+                        editorPane
+                    } second: {
+                        pdfPane
                     }
-                    .frame(minHeight: 300)
-                    if project.showIssues {
-                        IssuesPanel(index: project.index).frame(minHeight: 90, idealHeight: 150, maxHeight: 400)
-                    }
+                } second: {
+                    IssuesPanel(index: project.index)
                 }
             }
         }
@@ -146,6 +148,12 @@ struct ContentView: View {
             }
             .help("Word count (texcount)")
             .disabled(project.mainFile == nil)
+
+            Button {
+                if let root = project.root { openWindow(id: "planner", value: root) }
+            } label: { Label("Planner", systemImage: "calendar") }
+                .help("Thesis planner: word targets, deadlines, citations and to-dos (⇧⌘P)")
+                .disabled(project.root == nil)
 
             Button { project.showFind = true } label: { Label("Find in Project", systemImage: "magnifyingglass") }
                 .help("Find and replace across the project (⇧⌘F)")

@@ -3,7 +3,12 @@ import AppKit
 import ScholarCore
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    weak var library: Library?
+    weak var library: Library? {
+        didSet { flushPendingOpens() }
+    }
+    /// Requests that arrived before the window (and so the library) was ready.
+    private var pendingOpens: [(AppLink.Request, ((AppLink.Reply) -> Void)?)] = []
+    private var openRequests: NSObjectProtocol?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
@@ -13,6 +18,53 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         NSApp.activate(ignoringOtherApps: true)
         UserDefaults.standard.register(defaults: ["highlightColor": "yellow"])
+        // TeXDesk's Open PDF, Open Note and Create Note.
+        openRequests = AppLink.observeRequests { [weak self] request, reply in
+            self?.handle(request, reply: reply)
+        }
+    }
+
+    /// Notes opened from Finder ("Open With"), and notes or marginalia://paper links that
+    /// TeXDesk launched Marginalia with.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        for url in urls {
+            if let request = AppLink.request(from: url) { handle(request, reply: nil) }
+        }
+    }
+
+    private func handle(_ request: AppLink.Request, reply: ((AppLink.Reply) -> Void)?) {
+        guard let library = library else {
+            pendingOpens.append((request, reply))
+            reply?(.loading)
+            return
+        }
+        switch request {
+        case .note(let url):
+            Self.bringForward()
+            library.openExternal(url)
+            reply?(.opened)
+        case .paper(let citekey):
+            library.openPaper(citekey: citekey, reply: reply)
+        }
+    }
+
+    static func bringForward() {
+        NSApp.activate(ignoringOtherApps: true)
+        NSApp.windows.first { $0.isVisible && $0.canBecomeMain }?.makeKeyAndOrderFront(nil)
+    }
+
+    private func flushPendingOpens() {
+        guard library != nil, !pendingOpens.isEmpty else { return }
+        let requests = pendingOpens
+        pendingOpens = []
+        DispatchQueue.main.async {
+            for (request, reply) in requests { self.handle(request, reply: reply) }
+        }
+    }
+
+    /// Save as soon as you switch to another app (TeXDesk reads the notes when it comes forward).
+    func applicationWillResignActive(_ notification: Notification) {
+        library?.saveAll()
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
@@ -43,7 +95,9 @@ struct MarginaliaApp: App {
         WindowGroup("Marginalia") {
             ContentView()
                 .environmentObject(library)
-                .frame(minWidth: 1100, minHeight: 650)
+                .frame(minWidth: 560, minHeight: 420)
+                // Files opened from outside go to this window rather than a new one.
+                .handlesExternalEvents(preferring: Set(["*"]), allowing: Set(["*"]))
                 .onAppear {
                     appDelegate.library = library
                     library.start()

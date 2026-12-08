@@ -16,6 +16,7 @@ struct SettingsView: View {
 private struct EditorSettings: View {
     @AppStorage("engine") private var engine = Engine.pdflatex.rawValue
     @AppStorage("compileOnSave") private var compileOnSave = false
+    @AppStorage("autosave") private var autosave = true
     @AppStorage("editorFontSize") private var fontSize = 13.0
     @AppStorage("spellEnabled") private var spellEnabled = true
     @AppStorage("spellLanguage") private var spellLanguage = "en_GB"
@@ -30,6 +31,10 @@ private struct EditorSettings: View {
             Picker("TeX engine", selection: $engine) {
                 ForEach(Engine.allCases) { Text($0.rawValue).tag($0.rawValue) }
             }
+            Toggle("Save automatically", isOn: $autosave)
+            Text("Saves two seconds after you stop typing, and when you switch file, window or app.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
             Toggle("Compile when saving (⌘S)", isOn: $compileOnSave)
             Stepper("Editor font size: \(Int(fontSize))", value: $fontSize, in: 9...28)
             Toggle("Check spelling (prose only)", isOn: $spellEnabled)

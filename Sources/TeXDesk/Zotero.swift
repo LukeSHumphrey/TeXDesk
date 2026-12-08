@@ -1,4 +1,5 @@
 import AppKit
+import ScholarCore
 
 /// Zotero integration through the Better BibTeX add-on's local HTTP endpoints
 /// (Zotero listens on 127.0.0.1:23119 while it is running).
@@ -141,6 +142,16 @@ enum Zotero {
             }
             DispatchQueue.main.async { completion(result) }
         }.resume()
+    }
+
+    /// Opens the paper in Marginalia, with your note beside the PDF. If Marginalia isn't
+    /// installed or doesn't have the paper, opens the PDF from Zotero in the default viewer.
+    static func openPaper(citekey: String, completion: @escaping (String?) -> Void) {
+        AppLink.openPaperInMarginalia(citekey: citekey, fallback: {
+            openPDF(citekey: citekey, completion: completion)
+        }, completion: { outcome in
+            if outcome == .marginalia { completion(nil) }
+        })
     }
 
     /// Opens the first PDF attached to the item; falls back to Zotero's own viewer link.

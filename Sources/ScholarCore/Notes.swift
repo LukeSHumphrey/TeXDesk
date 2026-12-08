@@ -166,6 +166,8 @@ public struct NoteSummary: Identifiable, Hashable {
     public let links: [String]
     /// Set for a paper's note (front matter `zotero:`).
     public let zoteroKey: String?
+    /// Front matter `citekey:`, if any.
+    public var citekey: String? = nil
     public let modified: Date
     /// The whole note, for search.
     public let text: String
@@ -238,7 +240,8 @@ public struct NoteSummary: Identifiable, Hashable {
         }
         if title.isEmpty { title = String(fileName.dropLast(3)) }
         return NoteSummary(fileName: fileName, title: title, tags: tags, links: Array(Set(links)),
-                           zoteroKey: fields["zotero"], modified: modified, text: ns.substring(with: body))
+                           zoteroKey: fields["zotero"], citekey: fields["citekey"],
+                           modified: modified, text: ns.substring(with: body))
     }
 
     /// Tags across notes, most used first.

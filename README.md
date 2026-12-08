@@ -178,6 +178,9 @@ Pushing to GitHub or another host uses whatever already works in Terminal (Keych
 | Feature | How |
 |---|---|
 | Project files | File → Open Project Folder (⌘O). Right-click a `.tex` file → Set as Main File. |
+| Several projects | Each project has its own window. Opening a folder from a window that already has a project opens a new window; File → New Window (⌥⌘N) opens an empty one. Windows reopen with their projects after a restart, if macOS is set to restore windows. |
+| Saving | Saves automatically two seconds after you stop typing, and when you switch file, window or app (Settings → Editor → Save automatically). ⌘S saves at once and, if "Compile when saving" is on, compiles. |
+| Panes | Drag the dividers between the editor, the PDF and the compile messages. Double-click a divider to reset it. The window can be made narrow enough to sit beside Marginalia on a laptop screen; hide the sidebar for more room. |
 | New project | File → New Project (⇧⌘N): article, thesis (one file per chapter, biblatex), Beamer talk, letter or empty; or clone from Overleaf. |
 | Compile | ⌘B. Runs `latexmk` with the engine chosen in the toolbar (pdflatex, xelatex, lualatex). BibTeX or biber runs automatically. |
 | Source → PDF | ⌘J highlights the cursor position in the PDF (SyncTeX). |
@@ -188,8 +191,9 @@ Pushing to GitHub or another host uses whatever already works in Terminal (Keych
 | Autocomplete | `\` plus two letters suggests commands. Inside `\cite{`, `\ref{`, `\begin{`, `\input{` and `\includegraphics{` it suggests .bib keys, labels, environments and project files. Typing the `}` of `\begin{env}` adds the matching `\end{env}`. |
 | Outline | Sidebar → Outline: parts, chapters, sections, figures and tables, following `\input` and `\include`. Click to jump. |
 | Word count | The toolbar shows the total after each compile. Click it for body text, headings, captions and a per-section breakdown (texcount). |
-| Hover | Hover over maths to see it rendered. Hover over a citation for its title, authors, venue and year, whether you have notes on it and how far you have read it (from Marginalia), with Notes, Open PDF and Show in Zotero. |
-| Paper notes | Sidebar → Notes shows your Marginalia note on the paper whose `\cite{}` the cursor was last in: its highlights, your notes and reading progress. Insert Quote puts a highlight at the cursor as ``` ``…'' \cite[p.~3]{key} ```. Create Note starts a note from the .bib entry. |
+| Hover | Hover over maths to see it rendered. Hover over a citation for its title, authors, venue and year, whether you have notes on it and how far you have read it (from Marginalia), with Notes, Open PDF and Show in Zotero. Open PDF (also on the right-click menu as Open Paper) opens the paper in Marginalia with your note; without Marginalia it opens the PDF in your default viewer. |
+| Paper notes | Sidebar → Notes shows your Marginalia note on the paper whose `\cite{}` the cursor was last in: its highlights, your notes and reading progress. Insert Quote puts a highlight at the cursor as ``` ``…'' \cite[p.~3]{key} ```. Create Note starts a note from the .bib entry. Open Note and Create Note open the note in Marginalia. |
+| Planner | ⇧⌘P, or the calendar button, opens a window for planning the project. Set a submission date, and for each chapter (or section, in a document without chapters) a word target, a due date, a status (planned, drafting, revising, done) and to-dos. It shows each chapter's words against its target, the papers it cites with how many have Marginalia notes and how many you have read, and its `% TODO` and `% FIXME` comments, which open the line when clicked. Each compile records the day's word count for a chart of progress over time. The plan is saved as `texdesk-plan.json` in the project folder, so it goes with the project in Git and Overleaf. |
 | Bibliography style | ⇧⌘Y. Lists every installed `.bst` (BibTeX) or `.bbx` (biblatex) style and previews it with your own references. "Use" writes it into the main file. |
 | Citation checks | The issues panel lists citation keys missing from your .bib files and, optionally, unused .bib entries. LaTeX → Check Citations refreshes it. |
 | Zotero citations | ⇧⌘C opens Zotero's citation picker and inserts e.g. `\cite{key}`. |
@@ -212,6 +216,7 @@ Pushing to GitHub or another host uses whatever already works in Terminal (Keych
 - **A shortcut opens another app:** another app has claimed that key combination system-wide (some cloud-storage apps use ⌥⌘G, which is why Source Control uses ⌃⌘G).
 - **Marginalia says "Can't read Zotero":** Zotero isn't running, or Settings → Advanced → **Allow other applications on this computer to communicate with Zotero** is off.
 - **Marginalia can't find a paper's PDF:** the item has no PDF attachment in Zotero, or the file isn't on this Mac. Files kept in cloud storage need to be downloaded first.
+- **Open Note or Open PDF opens another app instead of Marginalia:** TeXDesk first asks a running Marginalia, then looks for the installed app. Build it with `bash build.sh Marginalia`, move it to Applications and open it once so macOS knows where it is. Open PDF also falls back to your PDF viewer when Marginalia has no paper with that citation key; check that Zotero is running and the paper has the same key there.
 - **TeXDesk's Notes tab shows no note:** both apps use the notes folder set in Marginalia's Settings. Check that the note's file name matches the citation key (for example `smith2020.md`).
 
 ## Notes and known limits
@@ -284,7 +289,9 @@ Marginalia is for reading the papers in your Zotero library and keeping notes on
 | Papers list in its own column / below the collections / hidden | ⌥⌘5 / ⌥⌘6 / ⌥⌘P |
 | Note beside the paper / below it / hide or show | ⌥⌘3 / ⌥⌘4 / ⌥⌘N |
 
-These are also in the View menu, the toolbar and the control at the bottom of the sidebar. Marginalia uses the same themes as TeXDesk (View → Theme, or Settings → Appearance); each app remembers its own choice.
+These are also in the View menu, the toolbar and the control at the bottom of the sidebar. Drag the dividers to resize the panes; double-click one to reset it. With the library hidden, the window fits beside TeXDesk on a laptop screen.
+
+Notes save a second after you stop typing, and when you switch to another app. Marginalia also opens Markdown files from Finder (Open With → Marginalia), notes from TeXDesk's Notes tab, and papers from TeXDesk's Open PDF; a paper's note opens with its PDF. Marginalia uses the same themes as TeXDesk (View → Theme, or Settings → Appearance); each app remembers its own choice.
 
 ### Where things are kept
 
@@ -300,7 +307,7 @@ Issues and pull requests are welcome. Both apps are in one Swift package (`Packa
 
 - `Sources/TeXDesk`: the LaTeX editor.
 - `Sources/Marginalia`: the reading and notes app.
-- `Sources/ScholarCore`: code both use: Zotero access, the notes folder and its index, reading progress and themes.
+- `Sources/ScholarCore`: code both use: Zotero access, the notes folder and its index, reading progress, themes, the resizable panes and the links between the two apps.
 
 `bash build.sh` and `bash build.sh Marginalia` build them, and `build.log` has the output. Keep personal paths and build products out of commits: `.gitignore` already excludes `.build/`, `build/`, `build.log` and LaTeX auxiliary files.
 

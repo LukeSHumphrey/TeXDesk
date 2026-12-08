@@ -67,6 +67,7 @@ struct NotesTab<Header: View>: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Button("Create Note") { create(note, entry: entry) }
+                    .help("Make a note on this paper and open it in Marginalia")
             }
         } else {
             if !note.highlights.isEmpty {
@@ -115,8 +116,8 @@ struct NotesTab<Header: View>: View {
         Section {
             HStack(spacing: 10) {
                 if note.exists {
-                    Button("Open Note") { NSWorkspace.shared.open(note.url) }
-                        .help("Open the Markdown file in your default editor")
+                    Button("Open Note") { openInMarginalia(note.url) }
+                        .help("Open the note in Marginalia")
                     Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([note.url]) }
                 }
                 Button("Zotero") { Zotero.showInZotero(citekey: note.citekey) }
@@ -158,8 +159,17 @@ struct NotesTab<Header: View>: View {
         do {
             try NotesStore().write(text, to: note.url)
             reloadToken = UUID()
+            openInMarginalia(note.url)
         } catch {
             project.alertMessage = "Couldn't create the note at \(note.url.path): \(error.localizedDescription)"
+        }
+    }
+
+    private func openInMarginalia(_ url: URL) {
+        AppLink.openInMarginalia(url) { outcome in
+            if outcome == .fallback {
+                project.status = "Marginalia isn't installed, so the note opened in your default app. Build it with ./build.sh Marginalia."
+            }
         }
     }
 
